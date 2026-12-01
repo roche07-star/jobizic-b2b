@@ -198,19 +198,25 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const user = await getServerProfile()
-    if (!user || !user.is_active) {
-      reportSecurityEvent({
-        event_type: 'unauthorized_access',
-        severity: 'HIGH',
-        source_ip: extractIpFromHeaders(req.headers),
-        rule_id: 'SEC-013',
-        request_path: '/api/candidates',
-        http_method: 'POST',
-        status_code: 401,
-        event_detail: { resource: 'candidates', action: 'create' },
-      })
-      return NextResponse.json({ error: '인증이 필요합니다.' }, { status: 401 })
+    // 서버 간 내부 호출 (Adam → Eve) 허용: X-API-Key 헤더로 인증
+    const internalKey = req.headers.get('x-api-key')
+    const isInternalCall = !!process.env.ADAM_TO_EVE_API_KEY && internalKey === process.env.ADAM_TO_EVE_API_KEY
+
+    if (!isInternalCall) {
+      const user = await getServerProfile()
+      if (!user || !user.is_active) {
+        reportSecurityEvent({
+          event_type: 'unauthorized_access',
+          severity: 'HIGH',
+          source_ip: extractIpFromHeaders(req.headers),
+          rule_id: 'SEC-013',
+          request_path: '/api/candidates',
+          http_method: 'POST',
+          status_code: 401,
+          event_detail: { resource: 'candidates', action: 'create' },
+        })
+        return NextResponse.json({ error: '인증이 필요합니다.' }, { status: 401 })
+      }
     }
 
     const body = await req.json()
