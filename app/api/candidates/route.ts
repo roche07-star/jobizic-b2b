@@ -164,7 +164,13 @@ export async function GET(req: NextRequest) {
     if (status) q = q.eq('status', status)
     if (source) q = q.eq('source', source)
     if (search) {
-      q = q.or(`name.ilike.%${search}%,email.ilike.%${search}%,current_company.ilike.%${search}%,current_position.ilike.%${search}%`)
+      // HH#123 또는 HH123 형태로 검색하면 headhunter_local_id JSONB 필드에서 직접 조회
+      const hhMatch = search.match(/^HH#?(\d+)$/i)
+      if (hhMatch) {
+        q = q.filter('metadata->>headhunter_local_id', 'eq', hhMatch[1])
+      } else {
+        q = q.or(`name.ilike.%${search}%,email.ilike.%${search}%,current_company.ilike.%${search}%,current_position.ilike.%${search}%`)
+      }
     }
 
     const { data, error, count } = await q

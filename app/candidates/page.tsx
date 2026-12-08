@@ -1190,7 +1190,7 @@ ${originalResume.resumeText}
       <div style={{ marginBottom: 16 }}>
         <input
           className="form-input"
-          placeholder="🔍 이름, 이메일, 회사, 포지션 검색..."
+          placeholder="🔍 이름, 이메일, 회사, 포지션 검색... (헤드헌터앱: HH#번호)"
           value={search}
           onChange={e => setSearch(e.target.value)}
         />
