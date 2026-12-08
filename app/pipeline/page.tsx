@@ -57,7 +57,10 @@ interface PipelineItem {
   }
 }
 
-const STAGES = ['추천', '신규', '서류검토', '1차면접', '2차면접', '최종면접', '처우협의', '합격', '불합격']
+const STAGES = ['추천', '신규', '서류검토', '1차면접', '2차면접', '평판조회', '최종면접', '처우협의', '합격', '불합격']
+
+// 기본적으로 접혀있는 스테이지
+const DEFAULT_COLLAPSED = new Set(['2차면접', '평판조회'])
 
 interface Organization {
   id: string
@@ -98,8 +101,18 @@ export default function PipelinePage() {
   // 백그라운드 처리 상태
   const [processingJobId, setProcessingJobId] = useState<string | null>(null)
   const [processingProgress, setProcessingProgress] = useState(0)
+  const [collapsedStages, setCollapsedStages] = useState<Set<string>>(DEFAULT_COLLAPSED)
 
   const { toasts, success, error, info, removeToast } = useToast()
+
+  function toggleCollapse(stage: string) {
+    setCollapsedStages(prev => {
+      const next = new Set(prev)
+      if (next.has(stage)) next.delete(stage)
+      else next.add(stage)
+      return next
+    })
+  }
 
   useEffect(() => {
     async function loadOrganizations() {
@@ -932,22 +945,49 @@ ${manualForm.total_experience_years ? `경력: ${manualForm.total_experience_yea
               overflowX: 'scroll',
               paddingBottom: 8
             }}>
-            {groupedByStage.map(({ stage, items }) => (
-            <div key={stage} style={{ minWidth: 200, flex: '0 0 auto' }}>
-              <div style={{
-                fontSize: 11,
-                fontWeight: 600,
-                color: 'var(--muted2)',
-                marginBottom: 12,
-                padding: '6px 12px',
-                background: 'var(--bg2)',
-                borderRadius: 8,
-                display: 'flex',
-                justifyContent: 'space-between'
-              }}>
-                <span>{stage}</span>
-                <span style={{ opacity: 0.6 }}>{items.length}</span>
+            {groupedByStage.map(({ stage, items }) => {
+              const collapsed = collapsedStages.has(stage)
+              return (
+            <div key={stage} style={{ flex: '0 0 auto', transition: 'min-width 0.2s', minWidth: collapsed ? 44 : 200 }}>
+              {/* 칼럼 헤더 */}
+              <div
+                onClick={() => toggleCollapse(stage)}
+                title={collapsed ? `${stage} 펼치기` : `${stage} 접기`}
+                style={{
+                  fontSize: 11,
+                  fontWeight: 600,
+                  color: 'var(--muted2)',
+                  marginBottom: collapsed ? 0 : 12,
+                  padding: collapsed ? '10px 0' : '6px 12px',
+                  background: 'var(--bg2)',
+                  borderRadius: 8,
+                  display: 'flex',
+                  justifyContent: collapsed ? 'center' : 'space-between',
+                  alignItems: 'center',
+                  cursor: 'pointer',
+                  userSelect: 'none',
+                  height: collapsed ? undefined : undefined,
+                }}
+              >
+                {collapsed ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+                    <span style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontSize: 11, fontWeight: 700, letterSpacing: 1 }}>{stage}</span>
+                    {items.length > 0 && (
+                      <span style={{ fontSize: 10, fontWeight: 700, background: 'var(--accent)', color: '#fff', borderRadius: 10, padding: '1px 5px', minWidth: 16, textAlign: 'center' }}>{items.length}</span>
+                    )}
+                    <span style={{ fontSize: 10, opacity: 0.4 }}>▶</span>
+                  </div>
+                ) : (
+                  <>
+                    <span>{stage}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <span style={{ opacity: 0.6 }}>{items.length}</span>
+                      <span style={{ fontSize: 9, opacity: 0.4 }}>◀</span>
+                    </div>
+                  </>
+                )}
               </div>
+              {!collapsed && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 'calc(100vh - 320px)', overflowY: 'auto' }} className="pipeline-stage-items">
                 {items.map(item => (
                   <div
@@ -1044,8 +1084,10 @@ ${manualForm.total_experience_years ? `경력: ${manualForm.total_experience_yea
                   </div>
                 ))}
               </div>
+              )}
             </div>
-          ))}
+              )
+            })}
           </div>
           {/* 우측 스크롤 힌트 */}
           <div style={{
