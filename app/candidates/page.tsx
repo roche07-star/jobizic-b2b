@@ -1362,11 +1362,17 @@ ${originalResume.resumeText}
               </div>
               <div className="jd-position" style={{ marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span>{candidate.name || '이름 미상'}</span>
-                {/* HH# 뱃지 (항상 표시) */}
+                {/* HH# 뱃지 (항상 표시, 클릭 시 복사) */}
                 <span
                   className="badge"
-                  title={candidate.metadata?.headhunter_local_id ? `헤드헌터앱 ID: ${candidate.metadata.headhunter_local_id}` : '미이전'}
-                  style={{ background: candidate.metadata?.headhunter_local_id ? '#1a4fa0' : '#9ca3af', color: 'white', fontSize: 10, padding: '2px 6px', fontWeight: 700 }}
+                  title={candidate.metadata?.headhunter_local_id ? `클릭하여 HH#${candidate.metadata.headhunter_local_id} 복사` : '미이전'}
+                  style={{ background: candidate.metadata?.headhunter_local_id ? '#1a4fa0' : '#9ca3af', color: 'white', fontSize: 10, padding: '2px 6px', fontWeight: 700, cursor: candidate.metadata?.headhunter_local_id ? 'pointer' : 'default' }}
+                  onClick={e => {
+                    const hhId = candidate.metadata?.headhunter_local_id
+                    if (!hhId) return
+                    e.stopPropagation()
+                    navigator.clipboard.writeText(`HH#${hhId}`).then(() => info(`HH#${hhId} 복사됨`)).catch(() => {})
+                  }}
                 >
                   {candidate.metadata?.headhunter_local_id ? `HH#${candidate.metadata.headhunter_local_id}` : 'HH#-'}
                 </span>
@@ -1512,17 +1518,16 @@ ${originalResume.resumeText}
                 <div style={{ fontSize: 12, color: 'var(--muted2)', marginBottom: 4 }}>{selected.current_company ?? '회사명 미기재'} · {selected.current_position}</div>
                 <div className="modal-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span>{selected.name}</span>
-                  {/* 헤드헌터앱 로컬 ID 뱃지 */}
-                  {selected.metadata?.headhunter_local_id && (
+                  {/* 헤드헌터앱 로컬 ID 뱃지 (클릭 시 복사) */}
+                  {selected.metadata?.headhunter_local_id ? (
                     <span
-                      title={`헤드헌터앱 ID: ${selected.metadata.headhunter_local_id}`}
-                      style={{ fontSize: 10, fontWeight: 700, background: '#1a4fa0', color: '#fff', borderRadius: 5, padding: '2px 7px', cursor: 'default', letterSpacing: 0.3 }}
+                      title={`클릭하여 HH#${selected.metadata.headhunter_local_id} 복사`}
+                      style={{ fontSize: 10, fontWeight: 700, background: '#1a4fa0', color: '#fff', borderRadius: 5, padding: '2px 7px', cursor: 'pointer', letterSpacing: 0.3 }}
+                      onClick={() => navigator.clipboard.writeText(`HH#${selected.metadata!.headhunter_local_id}`).then(() => info(`HH#${selected.metadata!.headhunter_local_id} 복사됨`)).catch(() => {})}
                     >
                       HH#{selected.metadata.headhunter_local_id}
                     </span>
-                  )}
-                  {/* HH# 뱃지 (모달 — 미이전 시도 회색) */}
-                  {!selected.metadata?.headhunter_local_id && (
+                  ) : (
                     <span
                       className="badge"
                       title="미이전"
