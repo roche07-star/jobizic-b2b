@@ -12,6 +12,7 @@ export async function GET(req: NextRequest) {
     const userEmail = req.nextUrl.searchParams.get('user_email')
     const status = req.nextUrl.searchParams.get('status')
     const search = req.nextUrl.searchParams.get('search')
+    const skillSearch = req.nextUrl.searchParams.get('skill_search')
     const source = req.nextUrl.searchParams.get('source')
     const limit = parseInt(req.nextUrl.searchParams.get('limit') || '50')
     const offset = parseInt(req.nextUrl.searchParams.get('offset') || '0')
@@ -169,8 +170,11 @@ export async function GET(req: NextRequest) {
       if (hhMatch) {
         q = q.filter('metadata->>headhunter_local_id', 'eq', hhMatch[1])
       } else {
-        q = q.or(`name.ilike.%${search}%,email.ilike.%${search}%,current_company.ilike.%${search}%,current_position.ilike.%${search}%`)
+        q = q.or(`name.ilike.%${search}%,email.ilike.%${search}%,current_company.ilike.%${search}%,current_position.ilike.%${search}%,career_summary.ilike.%${search}%`)
       }
+    }
+    if (skillSearch) {
+      q = q.or(`skills::text.ilike.%${skillSearch}%,tech_stack::text.ilike.%${skillSearch}%,ideal_roles::text.ilike.%${skillSearch}%,tags::text.ilike.%${skillSearch}%`)
     }
 
     const { data, error, count } = await q

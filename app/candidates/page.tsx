@@ -126,8 +126,10 @@ export default function CandidatesPage() {
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMore, setHasMore] = useState(false)
   const [filter, setFilter] = useState('전체')
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState('')          // API 요청용 (debounced)
+  const [draftSearch, setDraftSearch] = useState('') // 입력 UI용
   const [skillSearch, setSkillSearch] = useState('')
+  const [draftSkillSearch, setDraftSkillSearch] = useState('')
   const [minExperience, setMinExperience] = useState('')
   const [maxExperience, setMaxExperience] = useState('')
   const [sourceFilter, setSourceFilter] = useState('전체')
@@ -356,6 +358,17 @@ export default function CandidatesPage() {
     }
     loadCandidates()
   }, [selectedOrgId, filter, search, skillSearch, minExperience, maxExperience, sourceFilter])
+
+  // 검색어 디바운스 (400ms)
+  useEffect(() => {
+    const t = setTimeout(() => setSearch(draftSearch), 400)
+    return () => clearTimeout(t)
+  }, [draftSearch])
+
+  useEffect(() => {
+    const t = setTimeout(() => setSkillSearch(draftSkillSearch), 400)
+    return () => clearTimeout(t)
+  }, [draftSkillSearch])
 
   // 중복 체크
   async function checkDuplicates() {
@@ -1187,13 +1200,28 @@ ${originalResume.resumeText}
         </div>
       </div>
 
-      <div style={{ marginBottom: 16 }}>
-        <input
-          className="form-input"
-          placeholder="🔍 이름, 이메일, 회사, 포지션 검색... (헤드헌터앱: HH#번호)"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-        />
+      <div style={{ marginBottom: 16, display: 'flex', gap: 8 }}>
+        <div style={{ position: 'relative', flex: 1 }}>
+          <input
+            className="form-input"
+            placeholder="🔍 이름, 이메일, 회사, 포지션, 경력요약, 스킬 검색... (HH#번호)"
+            value={draftSearch}
+            onChange={e => setDraftSearch(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter') { setSearch(draftSearch); setSkillSearch(draftSkillSearch) } }}
+            style={{ paddingRight: draftSearch ? 32 : undefined }}
+          />
+          {draftSearch && (
+            <button
+              onClick={() => { setDraftSearch(''); setSearch('') }}
+              style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted2)', fontSize: 16, lineHeight: 1, padding: 0 }}
+            >✕</button>
+          )}
+        </div>
+        <button
+          className="btn btn-primary"
+          onClick={() => { setSearch(draftSearch); setSkillSearch(draftSkillSearch) }}
+          style={{ whiteSpace: 'nowrap' }}
+        >검색</button>
       </div>
 
       {/* 고급 필터 */}
@@ -1237,8 +1265,9 @@ ${originalResume.resumeText}
               <input
                 className="form-input"
                 placeholder="예: React, Python"
-                value={skillSearch}
-                onChange={e => setSkillSearch(e.target.value)}
+                value={draftSkillSearch}
+                onChange={e => setDraftSkillSearch(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter') { setSearch(draftSearch); setSkillSearch(draftSkillSearch) } }}
                 style={{ fontSize: 13 }}
               />
             </div>
@@ -1271,6 +1300,7 @@ ${originalResume.resumeText}
               className="btn btn-ghost btn-sm"
               onClick={() => {
                 setSourceFilter('전체')
+                setDraftSkillSearch('')
                 setSkillSearch('')
                 setMinExperience('')
                 setMaxExperience('')
