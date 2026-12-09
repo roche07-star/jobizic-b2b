@@ -971,7 +971,7 @@ ${manualForm.total_experience_years ? `경력: ${manualForm.total_experience_yea
               >
                 {collapsed ? (
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-                    <span style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontSize: 11, fontWeight: 700, letterSpacing: 1 }}>{stage}</span>
+                    <span style={{ writingMode: 'vertical-rl', fontSize: 11, fontWeight: 700, letterSpacing: 1 }}>{stage}</span>
                     {items.length > 0 && (
                       <span style={{ fontSize: 10, fontWeight: 700, background: 'var(--accent)', color: '#fff', borderRadius: 10, padding: '1px 5px', minWidth: 16, textAlign: 'center' }}>{items.length}</span>
                     )}
