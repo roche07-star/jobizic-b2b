@@ -485,7 +485,7 @@ export default function AdminPage() {
   }
 
   async function resetPassword(email: string) {
-    if (!confirm(`"${email}" 사용자에게 비밀번호 재설정 이메일을 발송하시겠습니까?`)) return
+    if (!confirm(`"${email}" 사용자의 비밀번호 재설정 링크를 생성하시겠습니까?`)) return
 
     try {
       const res = await fetch('/api/admin/users/reset-password', {
@@ -496,7 +496,17 @@ export default function AdminPage() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error)
 
-      alert(`✅ ${email}로 비밀번호 재설정 이메일이 발송되었습니다!`)
+      if (data.resetLink) {
+        // 클립보드에 복사
+        try {
+          await navigator.clipboard.writeText(data.resetLink)
+          alert(`✅ 비밀번호 재설정 링크가 클립보드에 복사되었습니다!\n\n이 링크를 ${email} 사용자에게 직접 전달하세요.\n(링크는 24시간 유효)\n\n${data.resetLink}`)
+        } catch {
+          alert(`✅ 비밀번호 재설정 링크:\n\n${data.resetLink}\n\n위 링크를 ${email} 사용자에게 전달하세요. (24시간 유효)`)
+        }
+      } else {
+        alert(`✅ 비밀번호 재설정 처리 완료`)
+      }
     } catch (e: any) {
       alert('❌ ' + e.message)
     }
