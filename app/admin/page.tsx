@@ -116,6 +116,9 @@ export default function AdminPage() {
 
   const [error, setError] = useState<string | null>(null)
 
+  // 비밀번호 재설정 링크 모달
+  const [resetLinkModal, setResetLinkModal] = useState<{ email: string; link: string } | null>(null)
+
   // 접근 로그
   const [auditLogs, setAuditLogs] = useState<any[] | null>(null)
   const [auditLoading, setAuditLoading] = useState(false)
@@ -497,13 +500,7 @@ export default function AdminPage() {
       if (!res.ok) throw new Error(data.error)
 
       if (data.resetLink) {
-        // 클립보드에 복사
-        try {
-          await navigator.clipboard.writeText(data.resetLink)
-          alert(`✅ 비밀번호 재설정 링크가 클립보드에 복사되었습니다!\n\n이 링크를 ${email} 사용자에게 직접 전달하세요.\n(링크는 24시간 유효)\n\n${data.resetLink}`)
-        } catch {
-          alert(`✅ 비밀번호 재설정 링크:\n\n${data.resetLink}\n\n위 링크를 ${email} 사용자에게 전달하세요. (24시간 유효)`)
-        }
+        setResetLinkModal({ email, link: data.resetLink })
       } else {
         alert(`✅ 비밀번호 재설정 처리 완료`)
       }
@@ -541,6 +538,58 @@ export default function AdminPage() {
 
   return (
     <main className="page">
+      {/* 비밀번호 재설정 링크 모달 */}
+      {resetLinkModal && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ background: 'var(--bg)', borderRadius: 12, padding: 28, width: '90%', maxWidth: 560, boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
+            <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 6 }}>✅ 비밀번호 재설정 링크 생성됨</div>
+            <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 16 }}>
+              아래 링크를 <strong>{resetLinkModal.email}</strong> 사용자에게 직접 전달하세요. (24시간 유효)
+            </div>
+            <textarea
+              readOnly
+              value={resetLinkModal.link}
+              onClick={e => (e.target as HTMLTextAreaElement).select()}
+              style={{
+                width: '100%',
+                padding: '10px 12px',
+                borderRadius: 8,
+                border: '1px solid var(--border)',
+                fontSize: 11,
+                fontFamily: 'monospace',
+                resize: 'none',
+                height: 80,
+                background: '#f8fafc',
+                color: '#0369a1',
+                wordBreak: 'break-all',
+                boxSizing: 'border-box',
+              }}
+            />
+            <div style={{ display: 'flex', gap: 8, marginTop: 14, justifyContent: 'flex-end' }}>
+              <button
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(resetLinkModal.link)
+                    alert('클립보드에 복사되었습니다!')
+                  } catch {
+                    alert('수동으로 텍스트를 선택 후 복사하세요.')
+                  }
+                }}
+                style={{ padding: '8px 18px', background: 'var(--primary)', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 600, cursor: 'pointer', fontSize: 13 }}
+              >
+                복사
+              </button>
+              <button
+                onClick={() => setResetLinkModal(null)}
+                style={{ padding: '8px 18px', background: 'var(--border)', color: 'var(--text)', border: 'none', borderRadius: 8, fontWeight: 600, cursor: 'pointer', fontSize: 13 }}
+              >
+                닫기
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="page-header">
         <div>
           <div className="page-title">{profile.role === 'admin' ? '관리자 대시보드' : '관리자 기능'}</div>
